@@ -313,6 +313,25 @@ document.getElementById('copy-svg').addEventListener('click', async () => {
   }
 });
 
+document.getElementById('download-pdf').addEventListener('click', () => {
+  status.textContent = 'In the print dialog choose "Save as PDF" as the destination.';
+  window.print();
+});
+
+document.getElementById('fullscreen').addEventListener('click', () => {
+  if (document.fullscreenElement) {
+    document.exitFullscreen();
+    return;
+  }
+  if (!preview.requestFullscreen) {
+    status.textContent = 'This browser has no full screen support.';
+    return;
+  }
+  preview.requestFullscreen().catch(() => {
+    status.textContent = 'Full screen was blocked by the browser.';
+  });
+});
+
 form.addEventListener('input', render);
 form.addEventListener('submit', (event) => event.preventDefault());
 render();
