@@ -177,16 +177,25 @@ function buildBadge() {
     'aria-label': `LinkedIn badge for ${name}`,
   });
 
+  const defs = el('defs');
+  const cardClip = el('clipPath', { id: 'card-clip' });
+  cardClip.appendChild(el('rect', { x: 1, y: 1, width: width - 2, height: height - 2, rx: 16 }));
+  defs.appendChild(cardClip);
+  svg.appendChild(defs);
+
   svg.appendChild(el('rect', { x: 1, y: 1, width: width - 2, height: height - 2, rx: 16, fill: style.bg, stroke: style.border, 'stroke-width': 3 }));
   if (bgDataUrl) {
     svg.appendChild(el('image', {
       href: bgDataUrl,
       x: 1, y: 1, width: width - 2, height: height - 2,
       preserveAspectRatio: 'xMidYMid slice',
+      'clip-path': 'url(#card-clip)',
       opacity: 0.15,
     }));
   }
-  svg.appendChild(el('rect', { x: 1, y: 1, width: 12, height: height - 2, rx: 4, fill: style.band }));
+  // The band is clipped to the card outline, so it follows the rounded corners
+  // instead of overlapping them with square ends.
+  svg.appendChild(el('rect', { x: 1, y: 1, width: 12, height: height - 2, fill: style.band, 'clip-path': 'url(#card-clip)' }));
 
   const centerX = width / 2 + 6;
   const lines = badgeLines(type, {
@@ -210,11 +219,9 @@ function buildBadge() {
   const cy = y + r;
   if (photoDataUrl) {
     const clipId = 'photo-clip';
-    const defs = el('defs');
     const clip = el('clipPath', { id: clipId });
     clip.appendChild(el('circle', { cx: centerX, cy: cy, r: r }));
     defs.appendChild(clip);
-    svg.appendChild(defs);
     svg.appendChild(el('image', {
       href: photoDataUrl,
       x: centerX - r, y: cy - r, width: r * 2, height: r * 2,
