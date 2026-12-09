@@ -11,7 +11,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no dependencies.
 - Three badge types: Nameplate, Open to Work, Certificate
 - Three formats: Nameplate (800x300), Square post (1080x1080), Banner (1584x396)
 - Three styles: LinkedIn blue, Classic navy, Minimal outline
-- Optional initials monogram
+- Optional photo upload, downscaled and embedded in the SVG (or an initials monogram without one)
 - Download as SVG (vector) or PNG (2x render through canvas)
 - Copy the SVG code to the clipboard
 - All user text is set with `textContent`, never `innerHTML`, so input is

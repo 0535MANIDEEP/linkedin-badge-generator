@@ -23,6 +23,42 @@ const STYLES = {
 const form = document.getElementById('badge-form');
 const preview = document.getElementById('preview');
 const status = document.getElementById('status');
+const photoInput = document.getElementById('photo-file');
+
+/* The photo is embedded as a data URL so a downloaded SVG is self-contained.
+   It is downscaled first, otherwise a phone photo adds megabytes to the file. */
+let photoDataUrl = '';
+
+photoInput.addEventListener('change', () => {
+  const file = photoInput.files[0];
+  if (!file) {
+    photoDataUrl = '';
+    render();
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const image = new Image();
+    image.onload = () => {
+      const max = 400;
+      const scale = Math.min(1, max / Math.max(image.width, image.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(image.width * scale);
+      canvas.height = Math.round(image.height * scale);
+      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+      photoDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      status.textContent = 'Photo added.';
+      render();
+    };
+    image.onerror = () => {
+      photoDataUrl = '';
+      status.textContent = 'That file is not an image the browser can read.';
+      render();
+    };
+    image.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
 
 function el(tag, attrs = {}, text) {
   const node = document.createElementNS(SVG_NS, tag);
@@ -84,7 +120,6 @@ function buildBadge() {
   const type = data.get('type') || 'nameplate';
   const format = FORMATS[data.get('format')] || FORMATS.nameplate;
   const style = STYLES[data.get('style')] || STYLES.linkedin;
-  const showMonogram = data.get('photo') === 'on';
   const { width, height } = format;
 
   const svg = el('svg', {
@@ -111,21 +146,35 @@ function buildBadge() {
   const colorOf = { label: style.border, name: style.name, role: style.sub, meta: style.muted, date: style.muted };
   const weightOf = { label: 700, name: 800, role: 500, meta: 400, date: 400 };
 
-  const monogramHeight = showMonogram ? format.monogram * 2 + 24 : 0;
+  const monogramHeight = format.monogram * 2 + 24;
   const linesHeight = lines.reduce((sum, line) => sum + sizeOf[line.kind] + gapOf[line.kind], 0);
   let y = (height - (monogramHeight + linesHeight)) / 2 + format.pad;
 
-  if (showMonogram) {
-    const r = format.monogram;
-    const cy = y + r;
+  const r = format.monogram;
+  const cy = y + r;
+  if (photoDataUrl) {
+    const clipId = 'photo-clip';
+    const defs = el('defs');
+    const clip = el('clipPath', { id: clipId });
+    clip.appendChild(el('circle', { cx: centerX, cy: cy, r: r }));
+    defs.appendChild(clip);
+    svg.appendChild(defs);
+    svg.appendChild(el('image', {
+      href: photoDataUrl,
+      x: centerX - r, y: cy - r, width: r * 2, height: r * 2,
+      'clip-path': `url(#${clipId})`,
+      preserveAspectRatio: 'xMidYMid slice',
+    }));
+    svg.appendChild(el('circle', { cx: centerX, cy: cy, r: r, fill: 'none', stroke: style.border, 'stroke-width': 2 }));
+  } else {
     svg.appendChild(el('circle', { cx: centerX, cy: cy, r: r, fill: style.monogramBg, stroke: style.border, 'stroke-width': 2 }));
     svg.appendChild(el('text', {
       x: centerX, y: cy + r * 0.3, 'text-anchor': 'middle',
       'font-family': 'ui-sans-serif, system-ui, sans-serif',
       'font-size': r * 0.8, 'font-weight': 700, fill: style.border,
     }, initials(name)));
-    y += monogramHeight;
   }
+  y += monogramHeight;
 
   for (const line of lines) {
     const size = sizeOf[line.kind];
