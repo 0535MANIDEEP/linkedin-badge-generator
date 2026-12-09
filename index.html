@@ -56,6 +56,21 @@
         <option value="minimal">Minimal outline</option>
       </select>
 
+      <div class="field-row">
+        <div>
+          <label for="accent">Accent color</label>
+          <input id="accent" name="accent" type="color" value="#0a66c2" />
+        </div>
+        <div>
+          <label for="bg">Background</label>
+          <input id="bg" name="bg" type="color" value="#ffffff" />
+        </div>
+      </div>
+
+      <label for="bg-file">Background image (optional)</label>
+      <input id="bg-file" name="bgFile" type="file" accept="image/png, image/jpeg, image/webp" />
+      <p class="hint">A background image is drawn faintly so the text stays readable.</p>
+
       <label for="photo-file">Photo (optional)</label>
       <input id="photo-file" name="photoFile" type="file" accept="image/png, image/jpeg, image/webp" />
       <p class="hint">Without a photo, an initials monogram is drawn.</p>

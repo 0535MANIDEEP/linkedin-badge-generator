@@ -28,6 +28,52 @@ const photoInput = document.getElementById('photo-file');
 /* The photo is embedded as a data URL so a downloaded SVG is self-contained.
    It is downscaled first, otherwise a phone photo adds megabytes to the file. */
 let photoDataUrl = '';
+let bgDataUrl = '';
+const bgInput = document.getElementById('bg-file');
+const styleInput = document.getElementById('style');
+const accentInput = document.getElementById('accent');
+const bgColorInput = document.getElementById('bg');
+
+/* Picking a style resets the two colour pickers to that style's values, so the
+   presets stay meaningful while both are still freely editable afterwards. */
+styleInput.addEventListener('change', () => {
+  const style = STYLES[styleInput.value] || STYLES.linkedin;
+  accentInput.value = style.border;
+  bgColorInput.value = style.bg;
+  render();
+});
+
+function readImage(file, maxSize, onDone) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const image = new Image();
+    image.onload = () => {
+      const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(image.width * scale);
+      canvas.height = Math.round(image.height * scale);
+      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+      onDone(canvas.toDataURL('image/jpeg', 0.85));
+    };
+    image.onerror = () => onDone('');
+    image.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+bgInput.addEventListener('change', () => {
+  const file = bgInput.files[0];
+  if (!file) {
+    bgDataUrl = '';
+    render();
+    return;
+  }
+  readImage(file, 1200, (url) => {
+    bgDataUrl = url;
+    status.textContent = url ? 'Background image added.' : 'That file is not an image the browser can read.';
+    render();
+  });
+});
 
 photoInput.addEventListener('change', () => {
   const file = photoInput.files[0];
@@ -119,7 +165,9 @@ function buildBadge() {
   const name = (data.get('name') || 'Your Name').trim() || 'Your Name';
   const type = data.get('type') || 'nameplate';
   const format = FORMATS[data.get('format')] || FORMATS.nameplate;
-  const style = STYLES[data.get('style')] || STYLES.linkedin;
+  const base = STYLES[data.get('style')] || STYLES.linkedin;
+  const accent = data.get('accent') || base.border;
+  const style = { ...base, border: accent, band: accent, bg: data.get('bg') || base.bg };
   const { width, height } = format;
 
   const svg = el('svg', {
@@ -130,6 +178,14 @@ function buildBadge() {
   });
 
   svg.appendChild(el('rect', { x: 1, y: 1, width: width - 2, height: height - 2, rx: 16, fill: style.bg, stroke: style.border, 'stroke-width': 3 }));
+  if (bgDataUrl) {
+    svg.appendChild(el('image', {
+      href: bgDataUrl,
+      x: 1, y: 1, width: width - 2, height: height - 2,
+      preserveAspectRatio: 'xMidYMid slice',
+      opacity: 0.15,
+    }));
+  }
   svg.appendChild(el('rect', { x: 1, y: 1, width: 12, height: height - 2, rx: 4, fill: style.band }));
 
   const centerX = width / 2 + 6;
