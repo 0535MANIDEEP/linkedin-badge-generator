@@ -21,9 +21,9 @@
 
       <label for="type">Badge type</label>
       <select id="type" name="type">
-        <option value="nameplate">Nameplate</option>
-        <option value="open-to-work">Open to Work</option>
-        <option value="certificate">Certificate</option>
+        <option value="nameplate">Nameplate (name and role)</option>
+        <option value="open-to-work">Open to Work (with location)</option>
+        <option value="certificate">Certificate (event and date)</option>
       </select>
 
       <label for="name">Name</label>
@@ -94,12 +94,13 @@
       <h2 id="preview-heading">Preview</h2>
       <div id="preview" class="preview"></div>
       <div class="actions">
-        <button id="download-png" type="button">Download PNG</button>
-        <button id="download-svg" type="button" class="secondary">Download SVG</button>
-        <button id="download-pdf" type="button" class="secondary">Download PDF</button>
-        <button id="copy-svg" type="button" class="secondary">Copy SVG code</button>
-        <button id="fullscreen" type="button" class="secondary">Full screen</button>
+        <button id="download-png" type="button" title="Raster image. This is the format LinkedIn accepts for posts.">Download PNG</button>
+        <button id="download-svg" type="button" class="secondary" title="Vector file. Editable later in any design tool.">Download SVG</button>
+        <button id="download-pdf" type="button" class="secondary" title="Opens the print dialog. Choose Save as PDF.">Download PDF</button>
+        <button id="copy-svg" type="button" class="secondary" title="Copies the SVG markup for embedding in a page.">Copy SVG code</button>
+        <button id="fullscreen" type="button" class="secondary" title="Shows the preview alone, at full size. Escape exits.">Preview full screen</button>
       </div>
+      <p class="hint">PNG for LinkedIn posts. SVG for editing. PDF for printing.</p>
       <p id="status" role="status" class="status"></p>
     </section>
   </main>
