@@ -3,40 +3,58 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Certificate Generator - nameplate badges as SVG</title>
-  <meta name="description" content="Fill a short form, preview a nameplate badge, and download it as SVG or PNG. Plain HTML, CSS and JavaScript." />
+  <title>LinkedIn Badge Generator - nameplates and badges as SVG</title>
+  <meta name="description" content="Fill a short form, preview a LinkedIn-ready badge, and download it as SVG or PNG. Plain HTML, CSS and JavaScript." />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="page-header">
-    <h1>Certificate Generator</h1>
-    <p>Type the details, preview the badge, download it as SVG or PNG.</p>
+    <p class="eyebrow">Free tool, no signup</p>
+    <h1>LinkedIn Badge Generator</h1>
+    <p>Type the details, preview the badge, download it as SVG or PNG and share it on LinkedIn.</p>
   </header>
 
   <main class="layout">
     <form id="badge-form" class="panel" autocomplete="off">
       <h2>Details</h2>
 
+      <label for="type">Badge type</label>
+      <select id="type" name="type">
+        <option value="nameplate">Nameplate</option>
+        <option value="open-to-work">Open to Work</option>
+        <option value="certificate">Certificate</option>
+      </select>
+
       <label for="name">Name</label>
       <input id="name" name="name" type="text" value="Manideep Daram" maxlength="40" required />
 
       <label for="role">Role or subtitle</label>
-      <input id="role" name="role" type="text" value="Frontend Developer Intern" maxlength="50" />
+      <input id="role" name="role" type="text" value="B.Tech CSE Graduate (2024)" maxlength="50" />
 
-      <label for="event">Event or issuer</label>
-      <input id="event" name="event" type="text" value="Crystalline Software Technologies" maxlength="60" />
+      <label for="event">Event, company or issuer</label>
+      <input id="event" name="event" type="text" value="Vidya Jyothi Institute of Technology" maxlength="60" />
+
+      <label for="location">Location</label>
+      <input id="location" name="location" type="text" value="Hyderabad, Telangana" maxlength="40" />
 
       <label for="date">Date</label>
-      <input id="date" name="date" type="date" value="2024-05-31" />
+      <input id="date" name="date" type="date" value="2026-12-09" />
+
+      <label for="format">Format</label>
+      <select id="format" name="format">
+        <option value="nameplate">Nameplate (800 x 300)</option>
+        <option value="square">Square post (1080 x 1080)</option>
+        <option value="banner">Banner (1584 x 396)</option>
+      </select>
 
       <label for="style">Style</label>
       <select id="style" name="style">
-        <option value="classic">Classic (navy band)</option>
-        <option value="minimal">Minimal (outline)</option>
-        <option value="accent">Accent (top rule)</option>
+        <option value="linkedin">LinkedIn blue</option>
+        <option value="classic">Classic navy</option>
+        <option value="minimal">Minimal outline</option>
       </select>
 
-      <label for="photo">Initials instead of a photo</label>
+      <label for="photo">Initials monogram</label>
       <input id="photo" name="photo" type="checkbox" checked />
     </form>
 
@@ -45,14 +63,15 @@
       <div id="preview" class="preview"></div>
       <div class="actions">
         <button id="download-svg" type="button">Download SVG</button>
-        <button id="download-png" type="button" class="secondary">Download PNG</button>
+        <button id="download-png" type="button">Download PNG</button>
+        <button id="copy-svg" type="button" class="secondary">Copy SVG code</button>
       </div>
       <p id="status" role="status" class="status"></p>
     </section>
   </main>
 
   <footer class="page-footer">
-    <p>Plain HTML, CSS and JavaScript. No frameworks, no build step.</p>
+    <p>Plain HTML, CSS and JavaScript. No frameworks, no build step, nothing sent to a server.</p>
   </footer>
 
   <script src="script.js"></script>

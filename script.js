@@ -1,24 +1,28 @@
 /**
- * Certificate generator.
+ * LinkedIn badge generator.
  *
- * Builds a nameplate badge as SVG from the form values, then offers it as an
- * SVG download or a PNG render. User text is set with textContent only, so a
- * name like "<script>" is displayed as text and never parsed as markup.
+ * Builds a badge as SVG from the form values, then offers it as an SVG
+ * download, a PNG render, or clipboard SVG. User text is set with textContent
+ * only, so a name like "<script>" is displayed as text and never parsed.
  */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const WIDTH = 800;
-const HEIGHT = 300;
+
+const FORMATS = {
+  nameplate: { width: 800, height: 300, name: 40, role: 20, meta: 16, date: 14, monogram: 30, pad: 26 },
+  square: { width: 1080, height: 1080, name: 64, role: 32, meta: 26, date: 22, monogram: 64, pad: 60 },
+  banner: { width: 1584, height: 396, name: 52, role: 26, meta: 20, date: 17, monogram: 40, pad: 36 },
+};
+
+const STYLES = {
+  linkedin: { bg: '#ffffff', border: '#0a66c2', band: '#0a66c2', name: '#0f172a', sub: '#1e3a5f', muted: '#5d6b80', monogramBg: '#e8f1fb' },
+  classic: { bg: '#ffffff', border: '#1b2a4b', band: '#1b2a4b', name: '#0f172a', sub: '#3f4a5c', muted: '#5d6b80', monogramBg: '#eef1f5' },
+  minimal: { bg: '#ffffff', border: '#cbd5e1', band: '#cbd5e1', name: '#0f172a', sub: '#3f4a5c', muted: '#5d6b80', monogramBg: '#f4f6f9' },
+};
 
 const form = document.getElementById('badge-form');
 const preview = document.getElementById('preview');
 const status = document.getElementById('status');
-
-const STYLES = {
-  classic: { bg: '#ffffff', border: '#1b2a4b', band: '#1b2a4b', bandWidth: 14, nameColor: '#0f172a', subColor: '#3f4a5c', muted: '#5d6b80' },
-  minimal: { bg: '#ffffff', border: '#cbd5e1', band: null, bandWidth: 0, nameColor: '#0f172a', subColor: '#3f4a5c', muted: '#5d6b80' },
-  accent: { bg: '#ffffff', border: '#e2e8f0', band: '#1b2a4b', bandWidth: 8, nameColor: '#0f172a', subColor: '#3f4a5c', muted: '#5d6b80' },
-};
 
 function el(tag, attrs = {}, text) {
   const node = document.createElementNS(SVG_NS, tag);
@@ -43,54 +47,97 @@ function formatDate(value) {
   return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
+function badgeLines(type, data) {
+  const name = data.name;
+  const role = data.role;
+  const event = data.event;
+  const location = data.location;
+  const date = formatDate(data.date);
+
+  if (type === 'open-to-work') {
+    return [
+      { text: 'OPEN TO WORK', kind: 'label' },
+      { text: name, kind: 'name' },
+      { text: role, kind: 'role' },
+      { text: location, kind: 'meta' },
+    ].filter((line) => line.text);
+  }
+  if (type === 'certificate') {
+    return [
+      { text: 'CERTIFICATE', kind: 'label' },
+      { text: name, kind: 'name' },
+      { text: event, kind: 'role' },
+      { text: date, kind: 'date' },
+    ].filter((line) => line.text);
+  }
+  return [
+    { text: name, kind: 'name' },
+    { text: role, kind: 'role' },
+    { text: event, kind: 'meta' },
+    { text: date, kind: 'date' },
+  ].filter((line) => line.text);
+}
+
 function buildBadge() {
   const data = new FormData(form);
   const name = (data.get('name') || 'Your Name').trim() || 'Your Name';
-  const role = (data.get('role') || '').trim();
-  const event = (data.get('event') || '').trim();
-  const date = formatDate(data.get('date'));
-  const style = STYLES[data.get('style')] || STYLES.classic;
-  const showInitials = data.get('photo') === 'on';
+  const type = data.get('type') || 'nameplate';
+  const format = FORMATS[data.get('format')] || FORMATS.nameplate;
+  const style = STYLES[data.get('style')] || STYLES.linkedin;
+  const showMonogram = data.get('photo') === 'on';
+  const { width, height } = format;
 
   const svg = el('svg', {
     xmlns: SVG_NS,
-    viewBox: `0 0 ${WIDTH} ${HEIGHT}`,
+    viewBox: `0 0 ${width} ${height}`,
     role: 'img',
-    'aria-label': `Nameplate badge for ${name}`,
+    'aria-label': `LinkedIn badge for ${name}`,
   });
 
-  svg.appendChild(el('rect', { x: 1, y: 1, width: WIDTH - 2, height: HEIGHT - 2, rx: 14, fill: style.bg, stroke: style.border, 'stroke-width': 2 }));
+  svg.appendChild(el('rect', { x: 1, y: 1, width: width - 2, height: height - 2, rx: 16, fill: style.bg, stroke: style.border, 'stroke-width': 3 }));
+  svg.appendChild(el('rect', { x: 1, y: 1, width: 12, height: height - 2, rx: 4, fill: style.band }));
 
-  if (style.band) {
-    if (data.get('style') === 'accent') {
-      svg.appendChild(el('rect', { x: 1, y: 1, width: WIDTH - 2, height: style.bandWidth, rx: 3, fill: style.band }));
-    } else {
-      svg.appendChild(el('rect', { x: 1, y: 1, width: style.bandWidth, height: HEIGHT - 2, rx: 3, fill: style.band }));
-    }
+  const centerX = width / 2 + 6;
+  const lines = badgeLines(type, {
+    name,
+    role: (data.get('role') || '').trim(),
+    event: (data.get('event') || '').trim(),
+    location: (data.get('location') || '').trim(),
+    date: data.get('date'),
+  });
+
+  const sizeOf = { label: format.role, name: format.name, role: format.role, meta: format.meta, date: format.date };
+  const gapOf = { label: 14, name: 16, role: 12, meta: 10, date: 10 };
+  const colorOf = { label: style.border, name: style.name, role: style.sub, meta: style.muted, date: style.muted };
+  const weightOf = { label: 700, name: 800, role: 500, meta: 400, date: 400 };
+
+  const monogramHeight = showMonogram ? format.monogram * 2 + 24 : 0;
+  const linesHeight = lines.reduce((sum, line) => sum + sizeOf[line.kind] + gapOf[line.kind], 0);
+  let y = (height - (monogramHeight + linesHeight)) / 2 + format.pad;
+
+  if (showMonogram) {
+    const r = format.monogram;
+    const cy = y + r;
+    svg.appendChild(el('circle', { cx: centerX, cy: cy, r: r, fill: style.monogramBg, stroke: style.border, 'stroke-width': 2 }));
+    svg.appendChild(el('text', {
+      x: centerX, y: cy + r * 0.3, 'text-anchor': 'middle',
+      'font-family': 'ui-sans-serif, system-ui, sans-serif',
+      'font-size': r * 0.8, 'font-weight': 700, fill: style.border,
+    }, initials(name)));
+    y += monogramHeight;
   }
 
-  const centerX = WIDTH / 2 + 20;
-  let textTop = 96;
-
-  if (showInitials) {
-    svg.appendChild(el('circle', { cx: centerX, cy: 66, r: 30, fill: '#eef1f5', stroke: style.border, 'stroke-width': 1.5 }));
-    svg.appendChild(el('text', { x: centerX, y: 75, 'text-anchor': 'middle', 'font-family': 'ui-sans-serif, system-ui, sans-serif', 'font-size': 24, 'font-weight': 700, fill: style.border }, initials(name)));
-    textTop = 140;
-  }
-
-  svg.appendChild(el('text', { x: centerX, y: textTop, 'text-anchor': 'middle', 'font-family': 'ui-sans-serif, system-ui, sans-serif', 'font-size': 40, 'font-weight': 800, fill: style.nameColor, 'letter-spacing': -0.5 }, name));
-
-  let y = textTop + 34;
-  if (role) {
-    svg.appendChild(el('text', { x: centerX, y: y, 'text-anchor': 'middle', 'font-family': 'ui-sans-serif, system-ui, sans-serif', 'font-size': 20, 'font-weight': 500, fill: style.subColor }, role));
-    y += 30;
-  }
-  if (event) {
-    svg.appendChild(el('text', { x: centerX, y: y, 'text-anchor': 'middle', 'font-family': 'ui-sans-serif, system-ui, sans-serif', 'font-size': 16, fill: style.muted }, event));
-    y += 26;
-  }
-  if (date) {
-    svg.appendChild(el('text', { x: centerX, y: y, 'text-anchor': 'middle', 'font-family': 'ui-sans-serif, system-ui, sans-serif', 'font-size': 14, fill: style.muted }, date));
+  for (const line of lines) {
+    const size = sizeOf[line.kind];
+    y += size;
+    const attrs = {
+      x: centerX, y: y, 'text-anchor': 'middle',
+      'font-family': 'ui-sans-serif, system-ui, sans-serif',
+      'font-size': size, 'font-weight': weightOf[line.kind], fill: colorOf[line.kind],
+    };
+    if (line.kind === 'label') attrs['letter-spacing'] = 2;
+    svg.appendChild(el('text', attrs, line.text));
+    y += gapOf[line.kind];
   }
 
   return { svg, name };
@@ -113,25 +160,31 @@ function download(blob, filename) {
 }
 
 function fileBase(name) {
-  return 'badge-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return 'linkedin-badge-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function serialise(svg) {
+  return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(svg);
 }
 
 document.getElementById('download-svg').addEventListener('click', () => {
   const { svg, name } = buildBadge();
-  const source = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(svg);
-  download(new Blob([source], { type: 'image/svg+xml' }), fileBase(name) + '.svg');
+  download(new Blob([serialise(svg)], { type: 'image/svg+xml' }), fileBase(name) + '.svg');
   status.textContent = 'SVG downloaded.';
 });
 
 document.getElementById('download-png').addEventListener('click', () => {
   const { svg, name } = buildBadge();
+  const viewBox = svg.getAttribute('viewBox').split(' ').map(Number);
+  const width = viewBox[2];
+  const height = viewBox[3];
   const source = new XMLSerializer().serializeToString(svg);
   const image = new Image();
   image.onload = () => {
     const scale = 2;
     const canvas = document.createElement('canvas');
-    canvas.width = WIDTH * scale;
-    canvas.height = HEIGHT * scale;
+    canvas.width = width * scale;
+    canvas.height = height * scale;
     const context = canvas.getContext('2d');
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
     canvas.toBlob((blob) => {
@@ -143,6 +196,16 @@ document.getElementById('download-png').addEventListener('click', () => {
     status.textContent = 'PNG export failed in this browser. The SVG download still works.';
   };
   image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(source);
+});
+
+document.getElementById('copy-svg').addEventListener('click', async () => {
+  const { svg } = buildBadge();
+  try {
+    await navigator.clipboard.writeText(serialise(svg));
+    status.textContent = 'SVG code copied to clipboard.';
+  } catch {
+    status.textContent = 'Clipboard blocked by the browser. Use Download SVG instead.';
+  }
 });
 
 form.addEventListener('input', render);
