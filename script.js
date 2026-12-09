@@ -272,7 +272,12 @@ function download(blob, filename) {
 }
 
 function fileBase(name) {
-  return 'linkedin-badge-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const format = new FormData(form).get('format') || 'nameplate';
+  return (
+    'linkedin-badge-' +
+    name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') +
+    '-' + format
+  );
 }
 
 function serialise(svg) {
