@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LinkedIn Badge Generator - nameplates and badges as SVG</title>
-  <meta name="description" content="Fill a short form, preview a LinkedIn-ready badge, and download it as SVG or PNG. Plain HTML, CSS and JavaScript." />
+  <meta name="description" content="Fill a short form, preview a LinkedIn-ready badge, and download it as SVG, PNG or PDF. Plain HTML, CSS and JavaScript." />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -12,7 +12,7 @@
   <header class="page-header">
     <p class="eyebrow">Free tool, no signup</p>
     <h1>LinkedIn Badge Generator</h1>
-    <p>Type the details, preview the badge, download it as SVG or PNG and share it on LinkedIn.</p>
+    <p>Type the details, preview the badge, download it and share it on LinkedIn.</p>
   </header>
 
   <main class="layout">
@@ -29,8 +29,16 @@
       <label for="name">Name</label>
       <input id="name" name="name" type="text" value="Manideep Daram" maxlength="40" required />
 
-      <label for="role">Role or subtitle</label>
-      <input id="role" name="role" type="text" value="B.Tech CSE Graduate (2024)" maxlength="50" />
+      <div class="field-row">
+        <div>
+          <label for="role">Role or subtitle</label>
+          <input id="role" name="role" type="text" value="B.Tech CSE Graduate (2024)" maxlength="50" />
+        </div>
+        <div>
+          <label for="date">Date</label>
+          <input id="date" name="date" type="date" value="2026-12-09" />
+        </div>
+      </div>
 
       <label for="event">Event, company or issuer</label>
       <input id="event" name="event" type="text" value="Vidya Jyothi Institute of Technology" maxlength="60" />
@@ -38,42 +46,48 @@
       <label for="location">Location</label>
       <input id="location" name="location" type="text" value="Hyderabad, Telangana" maxlength="40" />
 
-      <label for="date">Date</label>
-      <input id="date" name="date" type="date" value="2026-12-09" />
-
-      <label for="format">Format</label>
-      <select id="format" name="format">
-        <option value="nameplate">Nameplate (800 x 300)</option>
-        <option value="square">Square post (1080 x 1080)</option>
-        <option value="banner">Banner (1584 x 396)</option>
-      </select>
-      <p class="hint">LinkedIn accepts PNG or JPG, not SVG. Square post fits feed posts; Banner matches the profile cover size.</p>
-
-      <label for="style">Style</label>
-      <select id="style" name="style">
-        <option value="linkedin">LinkedIn blue</option>
-        <option value="classic">Classic navy</option>
-        <option value="minimal">Minimal outline</option>
-      </select>
-
       <div class="field-row">
         <div>
-          <label for="accent">Accent color</label>
-          <input id="accent" name="accent" type="color" value="#0a66c2" />
+          <label for="format">Format</label>
+          <select id="format" name="format">
+            <option value="nameplate">Nameplate (800 x 300)</option>
+            <option value="square">Square post (1080 x 1080)</option>
+            <option value="banner">Banner (1584 x 396)</option>
+          </select>
         </div>
         <div>
-          <label for="bg">Background</label>
-          <input id="bg" name="bg" type="color" value="#ffffff" />
+          <label for="style">Style</label>
+          <select id="style" name="style">
+            <option value="linkedin">LinkedIn blue</option>
+            <option value="classic">Classic navy</option>
+            <option value="minimal">Minimal outline</option>
+          </select>
         </div>
       </div>
+      <p class="hint">LinkedIn accepts PNG or JPG, not SVG. Square fits feed posts; Banner matches the profile cover.</p>
 
-      <label for="bg-file">Background image (optional)</label>
-      <input id="bg-file" name="bgFile" type="file" accept="image/png, image/jpeg, image/webp" />
-      <p class="hint">A background image is drawn faintly so the text stays readable.</p>
+      <details class="advanced">
+        <summary>More options: colors, background image, photo</summary>
 
-      <label for="photo-file">Photo (optional)</label>
-      <input id="photo-file" name="photoFile" type="file" accept="image/png, image/jpeg, image/webp" />
-      <p class="hint">Without a photo, an initials monogram is drawn.</p>
+        <div class="field-row">
+          <div>
+            <label for="accent">Accent color</label>
+            <input id="accent" name="accent" type="color" value="#0a66c2" />
+          </div>
+          <div>
+            <label for="bg">Background</label>
+            <input id="bg" name="bg" type="color" value="#ffffff" />
+          </div>
+        </div>
+
+        <label for="bg-file">Background image</label>
+        <input id="bg-file" name="bgFile" type="file" accept="image/png, image/jpeg, image/webp" />
+        <p class="hint">Drawn faintly so the text stays readable.</p>
+
+        <label for="photo-file">Photo</label>
+        <input id="photo-file" name="photoFile" type="file" accept="image/png, image/jpeg, image/webp" />
+        <p class="hint">Without a photo, an initials monogram is drawn.</p>
+      </details>
     </form>
 
     <section class="panel preview-panel" aria-labelledby="preview-heading">
