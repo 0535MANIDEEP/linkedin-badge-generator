@@ -165,11 +165,40 @@ input[type="color"] {
 .advanced summary {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   min-height: 44px;
   color: var(--text);
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
+  list-style: none;
+}
+
+.advanced summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Chevron: points down while closed, up while open. It shows the state,
+   so it is not decoration. */
+.advanced summary::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+.advanced[open] summary::after {
+  transform: rotate(-135deg);
+}
+
+.advanced summary:hover {
+  color: var(--accent);
 }
 
 .advanced summary:focus-visible {
