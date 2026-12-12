@@ -1,5 +1,7 @@
 # LinkedIn Badge Generator
 
+**Live:** https://0535manideep.github.io/linkedin-badge-generator/
+
 A small badge generator for LinkedIn posts and profiles. Fill in a name, role,
 event and date, preview the badge live, and download it as SVG or PNG.
 
